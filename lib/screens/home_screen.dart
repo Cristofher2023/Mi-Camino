@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 import '../providers/app_state.dart';
@@ -10,16 +10,16 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appState = AppStateProvider.of(context);
-
     return ListenableBuilder(
       listenable: appState,
       builder: (context, child) {
         final double progress = appState.completedCycles / appState.totalCycles;
-        final int percent = (progress * 100).toInt();
+        final int percent = (progress * 100).clamp(0, 100).toInt();
         final nextEvent = appState.events.isNotEmpty
             ? appState.events.firstWhere(
                 (e) => e.date.isAfter(DateTime(2024, 5, 13)),
-                orElse: () => appState.events.first)
+                orElse: () => appState.events.first,
+              )
             : null;
 
         return SingleChildScrollView(
@@ -28,26 +28,14 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 4),
-
-              // ── Stats row ──────────────────────────────────────────────
-              _buildStatsRow(context, appState, percent),
+              _buildHomeHeaderCard(context, percent, appState),
               const SizedBox(height: 16),
-
-              // ── Progress hero card ─────────────────────────────────────
-              _buildProgressCard(context, percent, appState),
-              const SizedBox(height: 16),
-
-              // ── Next event card ────────────────────────────────────────
               if (nextEvent != null) ...[
                 _buildNextEventCard(context, nextEvent),
                 const SizedBox(height: 16),
               ],
-
-              // ── Reminders ─────────────────────────────────────────────
               _buildRemindersSection(context, appState),
               const SizedBox(height: 16),
-
-              // ── Mood section ───────────────────────────────────────────
               _buildMoodSection(context, appState),
             ],
           ),
@@ -56,226 +44,149 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ── Stats row (3 mini cards) ──────────────────────────────────────────────
-  Widget _buildStatsRow(BuildContext context, AppState appState, int percent) {
-    return Row(
-      children: [
-        _buildStatCard(
-          icon: Icons.loop_rounded,
-          label: 'Ciclo actual',
-          value: '${appState.currentCycle}',
-          color: AppTheme.primary,
-          gradient: AppTheme.primaryGradient,
-        ),
-        const SizedBox(width: 10),
-        _buildStatCard(
-          icon: Icons.today_rounded,
-          label: 'Día del ciclo',
-          value: '${appState.currentDayOfCycle}',
-          color: AppTheme.secondary,
-          gradient: const LinearGradient(
-            colors: [Color(0xFF0284C7), Color(0xFF0EA5E9)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        const SizedBox(width: 10),
-        _buildStatCard(
-          icon: Icons.bar_chart_rounded,
-          label: 'Progreso',
-          value: '$percent%',
-          color: AppTheme.success,
-          gradient: AppTheme.successGradient,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatCard({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-    required LinearGradient gradient,
-  }) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-        decoration: BoxDecoration(
-          gradient: gradient,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.25),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: Colors.white.withValues(alpha: 0.85), size: 18),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: GoogleFonts.inter(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: GoogleFonts.inter(
-                color: Colors.white.withValues(alpha: 0.8),
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.3,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ── Progress card ─────────────────────────────────────────────────────────
-  Widget _buildProgressCard(
-      BuildContext context, int percent, AppState appState) {
+  Widget _buildHomeHeaderCard(
+    BuildContext context,
+    int percent,
+    AppState appState,
+  ) {
     return Container(
       padding: const EdgeInsets.all(22.0),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF3B82F6)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(24.0),
-        boxShadow: AppTheme.mediumShadow,
+        boxShadow: AppTheme.cardShadow,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.medical_services_rounded,
-                    color: Colors.white, size: 20),
-              ),
-              const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  'Progreso del Tratamiento',
-                  style: GoogleFonts.inter(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hola, ${appState.patientName} 👋',
+                      style: GoogleFonts.inter(
+                        color: AppTheme.textPrimary,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Día ${appState.currentDayOfCycle} del ciclo ${appState.currentCycle}',
+                      style: GoogleFonts.inter(
+                        color: AppTheme.textSecondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppTheme.primaryLight,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(
-                  '$percent%',
-                  style: GoogleFonts.inter(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                  ),
+                child: const Icon(
+                  Icons.notifications_outlined,
+                  color: AppTheme.primary,
+                  size: 22,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Text(
-            'Has completado ${appState.completedCycles} de ${appState.totalCycles} ciclos',
-            style: GoogleFonts.inter(
-              color: Colors.white.withValues(alpha: 0.85),
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Progress bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Stack(
-              children: [
-                Container(
-                  height: 10,
-                  color: Colors.white.withValues(alpha: 0.2),
-                ),
-                FractionallySizedBox(
-                  widthFactor: percent / 100,
-                  child: Container(
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          blurRadius: 6,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          Align(
-            alignment: Alignment.centerRight,
-            child: GestureDetector(
-              onTap: () {
-                appState.currentTab = 2;
-              },
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Ver detalle',
+                      'Progreso del tratamiento',
                       style: GoogleFonts.inter(
-                        color: AppTheme.primary,
+                        color: AppTheme.textPrimary,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        fontSize: 13,
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward_rounded,
-                        color: AppTheme.primary, size: 14),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Has completado ${appState.completedCycles} de ${appState.totalCycles} ciclos',
+                      style: GoogleFonts.inter(
+                        color: AppTheme.textSecondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Stack(
+                        children: [
+                          Container(height: 10, color: AppTheme.background),
+                          FractionallySizedBox(
+                            widthFactor: percent / 100,
+                            child: Container(
+                              height: 10,
+                              decoration: BoxDecoration(
+                                gradient: AppTheme.primaryGradient,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
+              const SizedBox(width: 18),
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppTheme.primaryGradient,
+                  boxShadow: AppTheme.mediumShadow,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$percent%',
+                        style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '2024',
+                        style: GoogleFonts.inter(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  // ── Next event card ───────────────────────────────────────────────────────
   Widget _buildNextEventCard(BuildContext context, dynamic event) {
     return Container(
       padding: const EdgeInsets.all(16.0),
@@ -305,8 +216,11 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(Icons.calendar_month_rounded,
-                color: Colors.white, size: 24),
+            child: const Icon(
+              Icons.calendar_month_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -334,8 +248,11 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    const Icon(Icons.schedule_rounded,
-                        size: 13, color: AppTheme.primary),
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 13,
+                      color: AppTheme.primary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '${event.date.day} de mayo • ${event.time}',
@@ -356,23 +273,27 @@ class HomeScreen extends StatelessWidget {
               color: AppTheme.background,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.chevron_right_rounded,
-                color: AppTheme.textSecondary, size: 18),
+            child: const Icon(
+              Icons.chevron_right_rounded,
+              color: AppTheme.textSecondary,
+              size: 18,
+            ),
           ),
         ],
       ),
     );
   }
 
-  // ── Reminders section ─────────────────────────────────────────────────────
   Widget _buildRemindersSection(BuildContext context, AppState appState) {
     final orlandaMed = appState.medications.firstWhere(
-        (m) => m.name.contains('Orlanda'),
-        orElse: () => Medication(
-            id: 'temp',
-            name: 'Orlanda',
-            frequency: '24h',
-            timeOfDay: '9:00 PM'));
+      (m) => m.name.contains('Orlanda'),
+      orElse: () => Medication(
+        id: 'temp',
+        name: 'Orlanda',
+        frequency: '24h',
+        timeOfDay: '9:00 PM',
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,8 +416,11 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     child: checked
-                        ? const Icon(Icons.check_rounded,
-                            color: Colors.white, size: 14)
+                        ? const Icon(
+                            Icons.check_rounded,
+                            color: Colors.white,
+                            size: 14,
+                          )
                         : null,
                   ),
                 )
@@ -529,9 +453,8 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // ── Mood section ──────────────────────────────────────────────────────────
   Widget _buildMoodSection(BuildContext context, AppState appState) {
-    final Map<String, Map<String, dynamic>> moodData = {
+    final moodData = {
       'Muy Mal': {'emoji': '😢', 'color': const Color(0xFFEF4444)},
       'Mal': {'emoji': '😔', 'color': const Color(0xFFF97316)},
       'Regular': {'emoji': '😐', 'color': const Color(0xFFF59E0B)},
@@ -587,8 +510,11 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 3),
                     Row(
                       children: [
-                        const Icon(Icons.local_fire_department_rounded,
-                            size: 14, color: Color(0xFFF97316)),
+                        const Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 14,
+                          color: Color(0xFFF97316),
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           '${appState.moodStreakCount} días de racha',
@@ -648,7 +574,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _showMoodSelectorSheet(BuildContext context, AppState appState) {
-    final Map<String, String> moodEmojis = {
+    final moodEmojis = {
       'Muy Mal': '😢',
       'Mal': '😔',
       'Regular': '😐',
@@ -701,8 +627,7 @@ class HomeScreen extends StatelessWidget {
                   final isSelected = appState.latestMood == entry.key;
                   return GestureDetector(
                     onTap: () {
-                      appState.logMood(
-                          entry.key, 'Actualizado desde inicio.');
+                      appState.logMood(entry.key, 'Actualizado desde inicio.');
                       Navigator.pop(context);
                     },
                     child: Column(
@@ -717,15 +642,15 @@ class HomeScreen extends StatelessWidget {
                                 : AppTheme.background,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: isSelected
-                                  ? AppTheme.primary
-                                  : AppTheme.border,
+                              color: isSelected ? AppTheme.primary : AppTheme.border,
                               width: isSelected ? 2 : 1,
                             ),
                           ),
                           child: Center(
-                            child: Text(entry.value,
-                                style: const TextStyle(fontSize: 28)),
+                            child: Text(
+                              entry.value,
+                              style: const TextStyle(fontSize: 28),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),

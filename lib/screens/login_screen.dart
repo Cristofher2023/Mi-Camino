@@ -29,14 +29,11 @@ class _LoginScreenState extends State<LoginScreen>
       duration: const Duration(milliseconds: 900),
       vsync: this,
     );
-    _fadeAnim = CurvedAnimation(
-      parent: _animController,
-      curve: Curves.easeOut,
-    );
-    _slideAnim = Tween<Offset>(
-      begin: const Offset(0, 0.12),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic));
+    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
+    _slideAnim = Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero)
+        .animate(
+          CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
+        );
     _animController.forward();
   }
 
@@ -69,74 +66,63 @@ class _LoginScreenState extends State<LoginScreen>
             decoration: const BoxDecoration(gradient: AppTheme.heroGradient),
           ),
 
-          // ── Decorative circles ───────────────────────────────────────
+          // ── Decorative accents ──────────────────────────────────────
           Positioned(
             top: -60,
             right: -60,
             child: Container(
-              width: 280,
-              height: 280,
+              width: 260,
+              height: 260,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.06),
+                color: Colors.white.withValues(alpha: 0.08),
               ),
             ),
           ),
           Positioned(
-            top: 80,
-            left: -80,
+            top: 100,
+            left: -90,
             child: Container(
-              width: 200,
-              height: 200,
+              width: 180,
+              height: 180,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.04),
+                color: Colors.white.withValues(alpha: 0.05),
               ),
             ),
           ),
 
-          // ── Content ──────────────────────────────────────────────────
           SafeArea(
             child: Column(
               children: [
-                // Top hero section
                 Expanded(
-                  flex: 3,
                   child: FadeTransition(
                     opacity: _fadeAnim,
                     child: SlideTransition(
                       position: _slideAnim,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 28.0),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            // Logo badge
                             Container(
                               width: 88,
                               height: 88,
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.15),
+                                color: Colors.white.withValues(alpha: 0.16),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: Colors.white.withValues(alpha: 0.3),
                                   width: 2,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.15),
-                                    blurRadius: 24,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
                               ),
                               child: const Icon(
                                 Icons.favorite_rounded,
                                 color: Colors.white,
-                                size: 40,
+                                size: 42,
                               ),
                             ),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 22),
                             Text(
                               'Mi Camino',
                               style: GoogleFonts.inter(
@@ -146,13 +132,15 @@ class _LoginScreenState extends State<LoginScreen>
                                 letterSpacing: -1,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 10),
                             Text(
-                              'Tu compañero en el tratamiento',
+                              'Tu compañero en el tratamiento y el seguimiento diario',
+                              textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                fontSize: 16,
+                                color: Colors.white.withValues(alpha: 0.86),
+                                fontSize: 15,
                                 fontWeight: FontWeight.w400,
+                                height: 1.5,
                               ),
                             ),
                           ],
@@ -162,50 +150,58 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
 
-                // Bottom card
                 FadeTransition(
                   opacity: _fadeAnim,
                   child: Container(
+                    width: double.infinity,
                     decoration: const BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(34),
+                      ),
                     ),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(28, 32, 28, 32),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Bienvenido',
-                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            'Bienvenido de nuevo',
+                            style: GoogleFonts.inter(
                               color: AppTheme.textPrimary,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
                           Text(
-                            'Inicia sesión para continuar tu camino',
+                            'Accede a tu panel y controla tu tratamiento de forma sencilla.',
                             style: GoogleFonts.inter(
                               color: AppTheme.textSecondary,
                               fontSize: 14,
+                              height: 1.5,
                             ),
                           ),
-                          const SizedBox(height: 28),
+                          const SizedBox(height: 26),
 
-                          // ── Form ──────────────────────────────────
                           Form(
                             key: _formKey,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 _buildLabel('Correo electrónico'),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 10),
                                 TextFormField(
                                   controller: _emailController,
                                   keyboardType: TextInputType.emailAddress,
                                   decoration: const InputDecoration(
                                     hintText: 'ejemplo@correo.com',
-                                    prefixIcon: Icon(Icons.email_outlined,
-                                        color: AppTheme.textSecondary, size: 20),
+                                    prefixIcon: Icon(
+                                      Icons.email_outlined,
+                                      color: AppTheme.textSecondary,
+                                      size: 22,
+                                    ),
                                   ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
@@ -217,24 +213,26 @@ class _LoginScreenState extends State<LoginScreen>
                                     return null;
                                   },
                                 ),
-                                const SizedBox(height: 20),
-
+                                const SizedBox(height: 18),
                                 _buildLabel('Contraseña'),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 10),
                                 TextFormField(
                                   controller: _passwordController,
                                   obscureText: _obscurePassword,
                                   decoration: InputDecoration(
                                     hintText: '••••••••',
-                                    prefixIcon: const Icon(Icons.lock_outline_rounded,
-                                        color: AppTheme.textSecondary, size: 20),
+                                    prefixIcon: const Icon(
+                                      Icons.lock_outline_rounded,
+                                      color: AppTheme.textSecondary,
+                                      size: 22,
+                                    ),
                                     suffixIcon: IconButton(
                                       icon: Icon(
                                         _obscurePassword
                                             ? Icons.visibility_off_outlined
                                             : Icons.visibility_outlined,
                                         color: AppTheme.textSecondary,
-                                        size: 20,
+                                        size: 22,
                                       ),
                                       onPressed: () {
                                         setState(() {
@@ -253,7 +251,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     return null;
                                   },
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 12),
                                 Align(
                                   alignment: Alignment.centerRight,
                                   child: TextButton(
@@ -261,7 +259,8 @@ class _LoginScreenState extends State<LoginScreen>
                                     style: TextButton.styleFrom(
                                       padding: EdgeInsets.zero,
                                       minimumSize: Size.zero,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     child: Text(
                                       '¿Olvidaste tu contraseña?',
@@ -273,15 +272,15 @@ class _LoginScreenState extends State<LoginScreen>
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 24),
-
-                                // ── Login button ─────────────────────
+                                const SizedBox(height: 22),
                                 _isLoading
                                     ? Container(
-                                        height: 52,
+                                        height: 56,
                                         decoration: BoxDecoration(
                                           gradient: AppTheme.primaryGradient,
-                                          borderRadius: BorderRadius.circular(14),
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
                                         ),
                                         child: const Center(
                                           child: SizedBox(
@@ -294,32 +293,62 @@ class _LoginScreenState extends State<LoginScreen>
                                           ),
                                         ),
                                       )
-                                    : Container(
-                                        decoration: BoxDecoration(
-                                          gradient: AppTheme.primaryGradient,
-                                          borderRadius: BorderRadius.circular(14),
-                                          boxShadow: AppTheme.mediumShadow,
-                                        ),
-                                        child: ElevatedButton(
-                                          onPressed: _handleLogin,
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Colors.transparent,
-                                            shadowColor: Colors.transparent,
+                                    : ElevatedButton(
+                                        onPressed: _handleLogin,
+                                        style:
+                                            ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  Colors.transparent,
+                                              shadowColor: Colors.transparent,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 16,
+                                                  ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(16),
+                                              ),
+                                            ).copyWith(
+                                              backgroundColor:
+                                                  WidgetStateProperty.all<
+                                                    Color
+                                                  >(Colors.transparent),
+                                            ),
+                                        child: Ink(
+                                          decoration: BoxDecoration(
+                                            gradient: AppTheme.primaryGradient,
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                            boxShadow: AppTheme.mediumShadow,
                                           ),
-                                          child: const Text('Iniciar sesión'),
+                                          child: Container(
+                                            alignment: Alignment.center,
+                                            height: 56,
+                                            child: Text(
+                                              'Iniciar sesión',
+                                              style: GoogleFonts.inter(
+                                                color: Colors.white,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
                                         ),
                                       ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 24),
-
-                          // ── Divider ───────────────────────────────
+                          const SizedBox(height: 26),
                           Row(
                             children: [
-                              const Expanded(child: Divider(color: AppTheme.border)),
+                              const Expanded(
+                                child: Divider(color: AppTheme.border),
+                              ),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14.0,
+                                ),
                                 child: Text(
                                   'O continuar con',
                                   style: GoogleFonts.inter(
@@ -328,12 +357,12 @@ class _LoginScreenState extends State<LoginScreen>
                                   ),
                                 ),
                               ),
-                              const Expanded(child: Divider(color: AppTheme.border)),
+                              const Expanded(
+                                child: Divider(color: AppTheme.border),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 20),
-
-                          // ── Social buttons ────────────────────────
                           Row(
                             children: [
                               Expanded(
@@ -353,9 +382,7 @@ class _LoginScreenState extends State<LoginScreen>
                               ),
                             ],
                           ),
-                          const SizedBox(height: 28),
-
-                          // ── Register link ─────────────────────────
+                          const SizedBox(height: 22),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
